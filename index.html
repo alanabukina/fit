@@ -103,7 +103,7 @@ th{color:var(--mute);font-weight:500;border-top:0}
 const CFG={owner:'alanabukina',repo:'fit-data',path:'data.json',branch:'main'};
 const API='https://api.github.com/repos/'+CFG.owner+'/'+CFG.repo;
 
-const KCAL=1900, PROT=105, WEEK_GOAL=4;
+const KCAL=1900, PROT=105;
 const WD=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
 const PLAN={
  1:{id:'A',title:'Низ А · ягодицы и квадрицепс',ex:[
@@ -130,8 +130,7 @@ const PLAN={
   ['d1','Румынская тяга в Смите или с гантелями','3 × 6–8'],
   ['d2','Отжимания (с упора или от скамьи)','3 × 8–12'],
   ['d3','Подтягивания (с резинкой) или тяга верхнего блока','3 × 6–10'],
-  ['d4','Зашагивания на скамью с гантелями','2 × 10 на ногу'],
-  ['d6','Мобильность 10 мин','10 мин']]}
+  ['d4','Зашагивания на скамью с гантелями','2 × 10 на ногу']]}
 };
 const AB=[
  ['ab1','Пресс · блок 1 (на каждую ногу)','по 20 в каждом: 1) скручивание к согнутой ноге, 2) наверху нога сгибается-разгибается, 3) нога в «столе», поднимаешься прессом, 4) наверху статично, нога сгибается-разгибается. Потом другая нога'],
@@ -142,9 +141,37 @@ Object.keys(PLAN).forEach(k=>{
   const cardio=(k==1||k==4)?['k'+k,'Разминка: дорожка быстрым шагом в горку, велосипед или эллипс','5 мин']:['k'+k,'Кардио: дорожка с бегом (как ты делаешь), велосипед, эллипс или скакалка','~15 мин'];
   PLAN[k].ex=[cardio].concat(PLAN[k].ex,AB);
 });
-const REST={id:'R',title:'Отдых и мобильность',ex:[
-  ['r1','Мобильность 10 мин (бёдра, спина, шпагат)','10 мин'],
-  ['r2','Прогулка 20–30 мин','по желанию']]};
+const REST={id:'R',title:'Отдых',ex:[]};
+
+// ===== Возвращение после перерыва: 3 недели по 3 тренировки, объём и веса растут по неделям =====
+// В строке повторов — массив [неделя 1, неделя 2, неделя 3]. from — с какой недели упражнение появляется.
+const WARM=['v0','Разминка: дорожка быстрым шагом в горку (5,5–6 км/ч, подъём 6–8) или велосипед. Без бега','7 мин'];
+const VAB=[[AB[0][0],AB[0][1],AB[0][2]],[AB[1][0],AB[1][1],AB[1][2],2],[AB[2][0],AB[2][1],AB[2][2],3]];
+const RET={
+ V1:{id:'V1',title:'Низ · возвращение',ex:[WARM,
+  ['v1','Hip thrust в Смите (лопатки на скамье)',['10 кг · 2 × 12','15 кг · 3 × 10','20 кг · 3 × 10']],
+  ['v2','Присед-сумо в Смите',['5 кг · 2 × 10','10 кг · 3 × 10','15 кг · 3 × 10']],
+  ['v3','Румынская тяга с гантелями',['по 5 кг · 2 × 10','по 7,5 кг · 3 × 10','по 7,5 кг · 3 × 12']],
+  ['v4','Отведение ноги в нижнем блоке (ремешок)',['лёгкий вес · 2 × 12 на ногу','2 × 15 на ногу','3 × 15 на ногу']]].concat(VAB)},
+ V2:{id:'V2',title:'Верх · возвращение',ex:[WARM,
+  ['v5','Тяга верхнего блока',['лёгкий вес · 2 × 12','3 × 10–12','3 × 10, вес чуть больше']],
+  ['v6','Тяга гантели в наклоне с упором на скамью',['5 кг · 2 × 12 на руку','7,5 кг · 3 × 10 на руку','7,5 кг · 3 × 12 на руку']],
+  ['v7','Жим гантелей сидя (плечи)',['лёгкие · 2 × 10','3 × 10','3 × 10, вес чуть больше']],
+  ['v8','Разведения гантелей в стороны',['2,5 кг · 2 × 12','2,5 кг · 3 × 12','2,5–3 кг · 3 × 15']],
+  ['v9','Отжимания от скамьи',['2 × 8','3 × 8','3 × 10']]].concat(VAB)},
+ V3:{id:'V3',title:'Всё тело · возвращение',ex:[WARM,
+  ['v10','Болгарские сплит-приседы',['без веса · 2 × 8 на ногу','гантель 5 кг · 2 × 10 на ногу','гантель 7,5 кг · 3 × 8 на ногу']],
+  ['v11','Ягодичный мост на одной ноге (лопатки на скамье)',['2 × 10 на ногу','3 × 10 на ногу','3 × 12 на ногу']],
+  ['v12','Тяга нижнего блока сидя',['лёгкий вес · 2 × 12','3 × 12','3 × 12, вес чуть больше']],
+  ['v13','Тяга верхнего блока узким хватом',['лёгкий вес · 2 × 12','2 × 12','3 × 12']]].concat(VAB)}
+};
+
+// ===== Расписание по периодам: какие дни недели тренировочные (0 — Вс … 6 — Сб) =====
+const SCHED=[
+ {from:'2026-11-01',days:{1:'A',2:'B',4:'C',6:'D'},label:'Пн · Вт · Чт · Сб — тренировки'},
+ {from:'2026-12-14',days:{2:'V1',4:'V2',6:'V3'},weeks:3,label:'Возвращение: Вт · Чт · Сб'},
+ {from:'2027-01-04',days:{1:'A',2:'B',4:'C',6:'D'},label:'Пн · Вт · Чт · Сб — тренировки'}
+];
 
 // ===== Локальное хранилище (данные живут на телефоне и синхронизируются с GitHub) =====
 const LS={tok:'fit.token',st:'fit.state',ops:'fit.ops',last:'fit.lastSync',tab:'fit.tab'};
@@ -169,13 +196,24 @@ let TODAY=nowKey(), cur=TODAY;
 function dateOf(k){const p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2],12)}
 function addDays(k,n){const d=dateOf(k);d.setDate(d.getDate()+n);return keyOf(d)}
 function mondayOf(k){const d=dateOf(k);const w=(d.getDay()+6)%7;return addDays(k,-w)}
-const BYID={A:PLAN[1],B:PLAN[2],C:PLAN[4],D:PLAN[6],R:REST};
-const PNAMES=[['A','Низ А'],['B','Верх'],['C','Низ Б'],['D','Всё тело'],['R','Отдых']];
-function defPlan(k){return PLAN[dateOf(k).getDay()]||REST}
-function planOf(k){const o=state.days[k]&&state.days[k].plan;return(o&&BYID[o])||defPlan(k)}
+const BYID={A:PLAN[1],B:PLAN[2],C:PLAN[4],D:PLAN[6],R:REST,V1:RET.V1,V2:RET.V2,V3:RET.V3};
+const SHORT={A:'Низ А',B:'Верх',C:'Низ Б',D:'Всё тело',V1:'Низ',V2:'Верх',V3:'Всё тело',R:'Отдых'};
+function phaseOf(k){let p=SCHED[0];SCHED.forEach(x=>{if(k>=x.from)p=x});return p}
+function weekOf(k){const p=phaseOf(k);return Math.round((dateOf(mondayOf(k))-dateOf(mondayOf(p.from)))/864e5/7)+1}
+function pnames(k){const d=phaseOf(k).days;return Object.keys(d).map(w=>d[w]).concat('R').map(id=>[id,SHORT[id]])}
+function weekGoal(k){return Object.keys(phaseOf(k).days).length}
+function defPlan(k){return BYID[phaseOf(k).days[dateOf(k).getDay()]]||REST}
+function rawPlan(k){const o=state.days[k]&&state.days[k].plan;return(o&&BYID[o])||defPlan(k)}
+// План дня с учётом недели: повторы берём для нужной недели, лишние блоки пресса прячем
+function planOf(k){
+  const p=rawPlan(k);if(!RET[p.id])return p;
+  const w=Math.max(1,Math.min(weekOf(k),phaseOf(k).weeks||3));
+  return{id:p.id,base:p,title:p.title+' · неделя '+w,ex:p.ex.filter(e=>!e[3]||w>=e[3]).map(e=>[e[0],e[1],Array.isArray(e[2])?e[2][w-1]:e[2]])};
+}
+function samePlan(a,b){return(a.base||a)===(b.base||b)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function day(k){const d=state.days[k]||{};return{ex:d.ex||{},meals:d.meals||[],done:d.done,energy:d.energy,note:d.note}}
-function isTraining(k){return planOf(k)!==REST}
+function isTraining(k){return rawPlan(k)!==REST}
 function fmt(k){const d=dateOf(k);return d.getDate()+'.'+String(d.getMonth()+1).padStart(2,'0')}
 
 // Каждое изменение — маленькая операция. Их можно безопасно повторять поверх свежих данных,
@@ -273,7 +311,7 @@ async function sync(){
 function weekStrip(){
   const m=mondayOf(cur);let h='<div class="week"><button class="arr" data-act="shift" data-v="-7">‹</button><div class="days">';
   for(let i=0;i<7;i++){
-    const k=addDays(m,i),d=dateOf(k),done=day(k).done,pl=isTraining(k);
+    const k=addDays(m,i),d=dateOf(k),done=day(k).done,pl=k>=TODAY&&isTraining(k);
     h+=`<button class="day${k===cur?' sel':''}${k===TODAY?' today':''}" data-act="pick" data-v="${k}"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><i class="${done?'d':(pl?'p':'')}"></i></button>`;
   }
   return h+'</div><button class="arr" data-act="shift" data-v="7">›</button></div>';
@@ -290,8 +328,8 @@ function monthView(){
   for(let i=0;i<42;i++){
     const d=dateOf(k),inM=d.getMonth()===mo;
     if(i>=35&&d.getMonth()!==mo&&i%7===0)break;
-    const dd=day(k),pl=isTraining(k);
-    if(inM){if(dd.done)done++;if(pl)plan++}
+    const dd=day(k),pl=k>=TODAY&&isTraining(k),plc=isTraining(k);
+    if(inM){if(dd.done)done++;if(plc)plan++}
     h+=`<button class="day${inM?'':' other'}${dd.done?' done':''}${k===cur?' sel':''}${k===TODAY?' today':''}" data-act="pick" data-v="${k}"><b>${d.getDate()}</b><i class="${dd.done?'d':(pl?'p':'')}"></i></button>`;
     k=addDays(k,1);
   }
@@ -301,12 +339,14 @@ function monthView(){
 function viewW(){
   const p=planOf(cur),d=day(cur),training=isTraining(cur);
   const cnt=p.ex.filter(e=>(d.ex[e[0]]||{}).ok).length;
-  let h=`<div class="card"><h2>${esc(p.title)} <span style="color:var(--mute);font-weight:400;font-size:14px">${cnt}/${p.ex.length}</span></h2><p class="hint">${training?'Рабочие подходы — на 1–2 повтора до отказа.':'Сегодня без зала. Мобильность по желанию.'}</p><div class="chips" style="margin:-4px 0 8px">${PNAMES.map(x=>`<button style="font-size:12px;padding:6px 0" class="${p===BYID[x[0]]?'on':''}" data-act="setplan" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  const hint=!training?'День отдыха. Если всё же идёшь в зал, выбери тренировку выше.':RET[p.id]?'Возвращаемся постепенно: заканчивай подход, когда в запасе ещё 2–3 повтора. Тяжело — бери вес меньше.':'Рабочие подходы — на 1–2 повтора до отказа.';
+  let h=`<div class="card"><h2>${esc(p.title)}${training?` <span style="color:var(--mute);font-weight:400;font-size:14px">${cnt}/${p.ex.length}</span>`:''}</h2><div class="chips" style="margin:4px 0 8px">${pnames(cur).map(x=>`<button style="font-size:12px;padding:6px 0" class="${samePlan(p,BYID[x[0]])?'on':''}" data-act="setplan" data-v="${x[0]}">${x[1]}</button>`).join('')}</div><p class="hint">${hint}</p>`;
   p.ex.forEach(e=>{
     const x=d.ex[e[0]]||{};
     h+=`<div class="ex"><button class="chk${x.ok?' on':''}" data-act="exok" data-v="${e[0]}">${x.ok?'✓':''}</button><div class="t"><div class="n${x.ok?' done':''}">${esc(e[1])}</div><div class="r">${esc(e[2])}</div><input data-ex="${e[0]}" placeholder="Вес и повторы, напр. 30 кг × 10, 10, 9" value="${esc(x.note||'')}"></div></div>`;
   });
   h+='</div>';
+  if(!training&&!d.done&&!d.note)return h;
   h+=`<div class="card"><h2>Как прошло</h2><div class="hint">Самочувствие / энергия</div><div class="chips">${[1,2,3,4,5].map(n=>`<button class="${d.energy===n?'on':''}" data-act="energy" data-v="${n}">${n}</button>`).join('')}</div><textarea id="note" placeholder="Заметка: что было тяжело, где болело, что поменять">${esc(d.note||'')}</textarea><button class="btn${d.done?' ok':''}" data-act="fin">${d.done?'Выполнено ✓ (нажми, чтобы снять)':'Отметить тренировку выполненной'}</button></div>`;
   return h;
 }
@@ -332,7 +372,7 @@ function viewP(){
   const keys=Object.keys(state.body).sort();
   const total=Object.keys(state.days).filter(k=>state.days[k].done&&isTraining(k)).length;
   const b=state.body[cur]||{};
-  let h=`<div class="card"><h2>Итоги</h2><div class="stat"><div><b>${weeklyDone(cur)}/${WEEK_GOAL}</b><small>тренировок на этой неделе</small></div><div><b>${total}</b><small>всего тренировок</small></div></div></div>`;
+  let h=`<div class="card"><h2>Итоги</h2><div class="stat"><div><b>${weeklyDone(cur)}/${weekGoal(cur)}</b><small>тренировок на этой неделе</small></div><div><b>${total}</b><small>всего тренировок</small></div></div></div>`;
   h+=`<div class="card"><h2>Замеры · ${fmt(cur)}</h2><p class="hint">Раз в неделю, утром, натощак. Вес — можно чаще.</p><div class="grid3"><input id="bw" type="number" inputmode="decimal" placeholder="Вес, кг" value="${esc(b.w||'')}"><input id="bt" type="number" inputmode="decimal" placeholder="Талия, см" value="${esc(b.waist||'')}"><input id="bh" type="number" inputmode="decimal" placeholder="Бёдра, см" value="${esc(b.hips||'')}"></div><button class="btn ghost" data-act="addbody">Сохранить замеры</button></div>`;
   const pts=keys.filter(k=>+state.body[k].w>0).map(k=>({k,w:+state.body[k].w}));
   if(pts.length>=2){
@@ -365,7 +405,7 @@ function render(){
   TODAY=nowKey();
   const app=document.getElementById('app');
   const needSetup=showSettings||!token||authError;
-  app.innerHTML=`<h1><span>Fit</span><button data-act="settings" aria-label="Настройки">⚙︎</button></h1><div class="sub">Пн · Вт · Чт · Сб — тренировки, остальное — отдых</div>`+
+  app.innerHTML=`<h1><span>Fit</span><button data-act="settings" aria-label="Настройки">⚙︎</button></h1><div class="sub">${esc(phaseOf(cur).label)}${phaseOf(cur).weeks?', неделя '+Math.min(weekOf(cur),phaseOf(cur).weeks)+' из '+phaseOf(cur).weeks:''}</div>`+
     (needSetup?viewSetup():'')+
     `<div class="tabs">${[['w','Тренировки'],['n','Питание'],['p','Прогресс']].map(t=>`<button class="${tab===t[0]?'on':''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>${calToggle()}${calMode==='m'?monthView():weekStrip()}${tab==='w'?viewW():tab==='n'?viewN():viewP()}`;
   updateStatus();
